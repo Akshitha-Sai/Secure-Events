@@ -2,7 +2,7 @@ services:
   - type: web
     name: campus-events
     env: python
-    region: us-east
+    region: oregon
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: bash startup.sh
