@@ -1,0 +1,84 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Phishing Detection - Admin{% endblock %}
+{% block page_title %}Phishing URL Detection{% endblock %}
+
+{% block content %}
+<div class="admin-section mb-4">
+    <h5>Check URL Safety</h5>
+    <form method="POST" class="row g-3">
+        <div class="col-md-9">
+            <input type="url" class="form-control" name="url" placeholder="Enter URL to analyze" required>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-check-circle"></i> Analyze
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-section">
+    <h5>Detection History</h5>
+    {% if phishing_urls.items %}
+        <div class="table-responsive">
+            
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>URL</th>
+                        <th>Status</th>
+                        <th>Checked</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in phishing_urls.items %}
+                    <tr>
+                        <td>
+                            <small>{{ entry.url }}</small>
+                        </td>
+                        <td>
+                            {% if entry.detected_as == 'safe' %}
+                                <span class="badge bg-success">SAFE</span>
+                            {% else %}
+                                <span class="badge bg-danger">SUSPICIOUS</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ entry.checked_at.strftime('%b %d, %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if phishing_urls.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if phishing_urls.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.phishing_detection', page=phishing_urls.prev_num) }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in phishing_urls.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == phishing_urls.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('admin.phishing_detection', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if phishing_urls.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.phishing_detection', page=phishing_urls.next_num) }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <p class="text-muted text-center py-4">No URLs analyzed yet</p>
+    {% endif %}
+</div>
+{% endblock %}

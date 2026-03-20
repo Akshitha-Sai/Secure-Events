@@ -1,0 +1,368 @@
+{% extends "base_student.html" %}
+
+{% block title %}Register for Event - Campus Events{% endblock %}
+
+{% block content %}
+<style>
+    .register-page {
+        padding: 2.5rem 0;
+    }
+
+    .register-shell {
+        background: #ffffff;
+        border: 1px solid #e7ebdf;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 14px 36px rgba(85, 107, 47, 0.10);
+    }
+
+    .register-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        min-height: 560px;
+    }
+
+    .event-visual {
+        position: relative;
+        min-height: 100%;
+        background: linear-gradient(135deg, #f4f7ee, #e6edd8);
+        display: flex;
+        align-items: stretch;
+        justify-content: stretch;
+    }
+
+    .event-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .event-visual-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            to top,
+            rgba(36, 34, 28, 0.58),
+            rgba(36, 34, 28, 0.10)
+        );
+        display: flex;
+        align-items: end;
+        padding: 1.4rem;
+    }
+
+    .event-visual-badge {
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.24);
+        border-radius: 16px;
+        padding: 0.9rem 1rem;
+        max-width: 92%;
+    }
+
+    .event-visual-badge h5 {
+        margin: 0 0 0.35rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+
+    .event-visual-badge p {
+        margin: 0;
+        font-size: 0.92rem;
+        opacity: 0.95;
+    }
+
+    .register-content {
+        padding: 2rem;
+        background: #fff;
+    }
+
+    .register-topline {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        background: #f5efe1;
+        color: #9d7a00;
+        border-radius: 999px;
+        padding: 0.42rem 0.85rem;
+        font-size: 0.84rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .event-title {
+        color: #7a1f2f;
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 1.2rem;
+    }
+
+    .event-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.9rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .info-card {
+        background: #f9fbf6;
+        border: 1px solid #e4ead8;
+        border-radius: 18px;
+        padding: 0.95rem 1rem;
+    }
+
+    .info-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #b58d00;
+        margin-bottom: 0.35rem;
+    }
+
+    .info-value {
+        color: #2f5da8;
+        font-weight: 700;
+        line-height: 1.45;
+        font-size: 0.97rem;
+    }
+
+    .description-section {
+        background: #fcfdf9;
+        border: 1px solid #e7ebdf;
+        border-radius: 18px;
+        padding: 1rem 1.05rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .description-section h5 {
+        color: #556b2f;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .description-section p {
+        margin: 0;
+        color: #4b5563;
+        line-height: 1.7;
+    }
+
+    .confirm-box {
+        background: linear-gradient(135deg, #fffaf0, #fff5d7);
+        border: 1px solid #f0df9d;
+        border-radius: 22px;
+        padding: 1.15rem;
+    }
+
+    .confirm-box h5 {
+        color: #7a1f2f;
+        margin-bottom: 0.35rem;
+        font-weight: 800;
+    }
+
+    .confirm-box p {
+        color: #6b7280;
+        margin-bottom: 1rem;
+    }
+
+    .form-check-input:checked {
+        background-color: #556b2f;
+        border-color: #556b2f;
+    }
+
+    .confirm-btn {
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f4c542, #d8a400);
+        color: #2f2f2f;
+        font-weight: 800;
+        padding: 0.95rem 1rem;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        box-shadow: 0 10px 24px rgba(212, 160, 23, 0.24);
+    }
+
+    .confirm-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.02);
+        color: #1f2937;
+    }
+
+    .cancel-btn {
+        border-radius: 16px;
+        padding: 0.85rem 1rem;
+        font-weight: 700;
+    }
+
+    @media (max-width: 991px) {
+        .register-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .event-visual {
+            min-height: 300px;
+        }
+
+        .event-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .event-title {
+            font-size: 1.7rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .register-content {
+            padding: 1.25rem;
+        }
+
+        .event-visual {
+            min-height: 230px;
+        }
+
+        .event-title {
+            font-size: 1.45rem;
+        }
+    }
+</style>
+
+<div class="container register-page">
+    <div class="register-shell">
+        <div class="register-grid">
+            <div class="event-visual">
+
+                {% set category_keywords = {
+    'hackathon': ['hackathon', 'code', 'coding', 'ctf', 'debug', 'programming'],
+    'workshop': ['workshop', 'bootcamp', 'training', 'session', 'hands-on'],
+    'techtalk': ['talk', 'seminar', 'speaker', 'lecture', 'conference', 'tech talk'],
+    'cultural': ['dance', 'music', 'singing', 'art', 'cultural', 'festival', 'drama']
+} %}
+
+{% set title_lower = event.title.lower() %}
+{% set desc_lower = event.description.lower() if event.description else '' %}
+{% set combined = title_lower + ' ' + desc_lower %}
+
+{% set ns = namespace(category='fun') %}
+{% for cat, keywords in category_keywords.items() %}
+    {% for kw in keywords %}
+        {% if kw in combined %}
+            {% set ns.category = cat %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+
+{% set image_counts = {
+    'hackathon': 3,
+    'workshop': 3,
+    'techtalk': 2,
+    'cultural': 2,
+    'fun': 2
+} %}
+
+{% set count = image_counts[ns.category] %}
+{% set idx = (event.id % count) + 1 if count > 0 else 1 %}
+{% set image_path = 'images/events/' ~ ns.category ~ '/' ~ ns.category ~ '_' ~ idx ~ '.png' %}
+                <img
+    src="{{ url_for('static', filename=image_path) }}"
+    alt="{{ event.title }}"
+>
+                <div class="event-visual-overlay">
+                    <div class="event-visual-badge">
+                        <h5>{{ event.club_name }}</h5>
+                        <p>Reserve your spot and receive your entry access code instantly after confirmation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="register-content">
+                <div class="register-topline">
+                    <i class="fas fa-ticket-alt"></i>
+                    Event Registration
+                </div>
+
+                <h2 class="event-title">{{ event.title }}</h2>
+
+                <div class="event-info-grid">
+                    <div class="info-card">
+                        <span class="info-label">Club</span>
+                        <span class="info-value">{{ event.club_name }}</span>
+                    </div>
+
+                    <div class="info-card">
+                        <span class="info-label">Date</span>
+                        <span class="info-value">{{ event.event_date.strftime('%A, %B %d, %Y') }}</span>
+                    </div>
+
+                    <div class="info-card">
+                        <span class="info-label">Time</span>
+                        <span class="info-value">{{ event.event_time.strftime('%I:%M %p') }}</span>
+                    </div>
+
+                    <div class="info-card">
+                        <span class="info-label">Venue</span>
+                        <span class="info-value">{{ event.venue }}</span>
+                    </div>
+
+                    <div class="info-card">
+                        <span class="info-label">Registered</span>
+                        <span class="info-value">{{ event.registration_count() }} students</span>
+                    </div>
+
+                    <div class="info-card">
+                        <span class="info-label">Deadline</span>
+                        <span class="info-value">{{ event.deadline.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                </div>
+
+                {% if event.description %}
+                <div class="description-section">
+                    <h5>About this Event</h5>
+                    <p>{{ event.description }}</p>
+                </div>
+                {% endif %}
+
+                <div class="confirm-box">
+                    <h5>Complete Your Registration</h5>
+                    <p>Confirm now to reserve your seat and receive event updates and notifications.</p>
+
+                    <form method="POST" class="registration-form" id="registrationForm">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I confirm my registration for this event
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn confirm-btn btn-lg" id="confirmBtn">
+                                <i class="fas fa-check-circle me-2"></i>Confirm Registration
+                            </button>
+
+                            <a href="{{ url_for('student.home') }}" class="btn btn-outline-secondary cancel-btn">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const registrationForm = document.getElementById("registrationForm");
+    const confirmBtn = document.getElementById("confirmBtn");
+
+    if (registrationForm && confirmBtn) {
+        registrationForm.addEventListener("submit", function () {
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+            confirmBtn.style.background = 'linear-gradient(135deg, #7dbb4c, #4f8f2d)';
+            confirmBtn.style.color = '#ffffff';
+            confirmBtn.disabled = true;
+        });
+    }
+</script>
+{% endblock %}

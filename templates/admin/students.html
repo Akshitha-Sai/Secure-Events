@@ -1,0 +1,222 @@
+{% extends "base_admin.html" %}
+
+{% block title %}View Students - Admin{% endblock %}
+{% block page_title %}Students{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Search bar */
+    .search-form {
+        margin-bottom: 2rem;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .search-form .form-control {
+        border: 1px solid var(--border-light);
+        border-radius: 40px;
+        padding: 0.7rem 1.5rem;
+        background: var(--card-bg);
+        color: var(--text-dark);
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .search-form .form-control:focus {
+        border-color: var(--primary-olive);
+        box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.2);
+        outline: none;
+    }
+
+    .search-form .btn-search {
+        background: var(--medium-olive);
+        color: white;
+        border: none;
+        border-radius: 40px;
+        padding: 0.7rem 2rem;
+        font-weight: 600;
+        font-family: var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.25s ease;
+        box-shadow: var(--card-shadow);
+    }
+
+    .search-form .btn-search:hover {
+        background: var(--primary-olive);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(85, 107, 47, 0.3);
+    }
+
+    /* Admin section */
+    .admin-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 24px;
+        padding: 1.8rem;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.2s ease;
+    }
+
+    .admin-section h5 {
+        color: var(--dark-olive);
+        font-family: var(--font-mono);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .admin-section h5 i {
+        color: var(--primary-olive);
+    }
+
+    /* Table */
+    .table {
+        color: var(--text-dark);
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        border-bottom: 2px solid var(--primary-olive);
+        color: var(--dark-olive);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        background-color: var(--light-olive-panel);
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(85, 107, 47, 0.02);
+        transition: background-color 0.2s;
+    }
+
+    .badge.bg-info {
+        background-color: var(--medium-olive) !important;
+        color: white;
+        padding: 0.5rem 0.8rem;
+        border-radius: 30px;
+        font-weight: 600;
+    }
+
+    /* Pagination */
+    .pagination {
+        margin-top: 2rem;
+        gap: 0.3rem;
+    }
+
+    .page-item .page-link {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 40px !important;
+        padding: 0.5rem 1rem;
+        color: var(--text-dark);
+        font-weight: 500;
+        transition: all 0.2s;
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .page-item.active .page-link {
+        background: var(--primary-olive);
+        color: white;
+        border-color: var(--primary-olive);
+    }
+
+    .page-item .page-link:hover {
+        background: var(--light-olive-panel);
+        color: var(--dark-olive);
+        border-color: var(--primary-olive);
+    }
+
+    .page-item.disabled .page-link {
+        background: var(--bg-page);
+        color: var(--text-secondary);
+        border-color: var(--border-light);
+    }
+
+    /* Empty state */
+    .text-muted.text-center.py-4 {
+        color: var(--text-secondary) !important;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-form">
+    <form class="d-flex w-100" method="GET">
+        <input class="form-control me-2" type="search" name="search" placeholder="Search by name or email" value="{{ search }}">
+        <button class="btn-search" type="submit"><i class="fas fa-search me-2"></i>Search</button>
+    </form>
+</div>
+
+<div class="admin-section">
+    <h5><i class="fas fa-users me-2"></i>All Students</h5>
+    {% if students.items %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Registrations</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students.items %}
+                    <tr>
+                        <td><strong>{{ student.name }}</strong></td>
+                        <td>{{ student.email }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ student.registrations.count() }}</span>
+                        </td>
+                        <td>{{ student.created_at.strftime('%b %d, %Y') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if students.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if students.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.view_students', page=students.prev_num, search=search) }}"><i class="fas fa-chevron-left"></i></a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                    </li>
+                {% endif %}
+
+                {% for page_num in students.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == students.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('admin.view_students', page=page_num, search=search) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if students.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.view_students', page=students.next_num, search=search) }}"><i class="fas fa-chevron-right"></i></a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <p class="text-muted text-center py-4">No students found</p>
+    {% endif %}
+</div>
+{% endblock %}

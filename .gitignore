@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables
+.env
+.env.*
+.env*.local
+
+# Node / v0 leftovers
+node_modules/
+.next/
+
+# OS files
+.DS_Store
+
+# v0 runtime files
+__v0_runtime_loader.js
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+
+# local-only recovery/reset scripts
+admin_reset.py
+local_admin_reset.py
+db_reset.py

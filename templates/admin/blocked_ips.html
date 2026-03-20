@@ -1,0 +1,211 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Blocked IPs - Admin{% endblock %}
+{% block page_title %}Blocked IP Addresses{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 24px;
+        padding: 1.8rem;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.2s ease;
+    }
+
+    .admin-section h5 {
+        color: var(--dark-olive);
+        font-family: var(--font-mono);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .admin-section h5 i {
+        color: var(--primary-olive);
+    }
+
+    /* Table */
+    .table {
+        color: var(--text-dark);
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        border-bottom: 2px solid var(--primary-olive);
+        color: var(--dark-olive);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        background-color: var(--light-olive-panel);
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(85, 107, 47, 0.02);
+        transition: background-color 0.2s;
+    }
+
+    .table tbody td code {
+        background: var(--light-olive-panel);
+        padding: 0.3rem 0.6rem;
+        border-radius: 12px;
+        color: var(--dark-olive);
+        font-size: 0.9rem;
+    }
+
+    /* Unblock button (warning yellow) */
+    .btn-unblock {
+        background: var(--warning-yellow);
+        color: var(--dark-olive);
+        border: none;
+        border-radius: 30px;
+        padding: 0.4rem 1.2rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        box-shadow: var(--card-shadow);
+    }
+
+    .btn-unblock:hover {
+        background: #d4a800; /* slightly darker yellow */
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(198, 167, 0, 0.3);
+    }
+
+    .btn-unblock i {
+        margin-right: 0.3rem;
+    }
+
+    /* Pagination */
+    .pagination {
+        margin-top: 2rem;
+        gap: 0.3rem;
+    }
+
+    .page-item .page-link {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 40px !important;
+        padding: 0.5rem 1rem;
+        color: var(--text-dark);
+        font-weight: 500;
+        transition: all 0.2s;
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .page-item.active .page-link {
+        background: var(--primary-olive);
+        color: white;
+        border-color: var(--primary-olive);
+    }
+
+    .page-item .page-link:hover {
+        background: var(--light-olive-panel);
+        color: var(--dark-olive);
+        border-color: var(--primary-olive);
+    }
+
+    .page-item.disabled .page-link {
+        background: var(--bg-page);
+        color: var(--text-secondary);
+        border-color: var(--border-light);
+    }
+
+    /* Empty state */
+    .alert-success {
+        background: #ECF8EE;
+        color: var(--safe-green);
+        border: 1px solid rgba(90, 143, 61, 0.3);
+        border-radius: 40px;
+        padding: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .alert-success i {
+        font-size: 2rem;
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-section">
+    <h5><i class="fas fa-ban me-2"></i>Blocked IPs</h5>
+    {% if blocked_ips.items %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>IP Hash</th>
+                        <th>Reason</th>
+                        <th>Blocked At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ip in blocked_ips.items %}
+                    <tr>
+                        <td><code>{{ ip.ip_hash[:16] }}...</code></td>
+                        <td>{{ ip.reason }}</td>
+                        <td>{{ ip.blocked_at.strftime('%b %d, %Y %H:%M') }}</td>
+                        <td>
+                            <form method="POST" style="display: inline;">
+                                <input type="hidden" name="action" value="unblock">
+                                <input type="hidden" name="ip_id" value="{{ ip.id }}">
+                                <button type="submit" class="btn-unblock" onclick="return confirm('Unblock this IP?')">
+                                    <i class="fas fa-unlock"></i> Unblock
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if blocked_ips.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if blocked_ips.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.blocked_ips', page=blocked_ips.prev_num) }}"><i class="fas fa-chevron-left"></i></a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                    </li>
+                {% endif %}
+
+                {% for page_num in blocked_ips.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == blocked_ips.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('admin.blocked_ips', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if blocked_ips.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.blocked_ips', page=blocked_ips.next_num) }}"><i class="fas fa-chevron-right"></i></a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert-success text-center py-4" role="alert">
+            <i class="fas fa-check-circle"></i> No blocked IPs. Your system is secure!
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

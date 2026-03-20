@@ -1,0 +1,759 @@
+{% extends "base_student.html" %}
+
+{% block title %}All Events - Campus Events{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ----- pastel olive theme (Eventbrite inspired) ----- */
+    :root {
+        --bg-main: #f6f7f2;
+        --bg-soft: #eef1e7;
+        --card-bg: #ffffff;
+        --olive-primary: #7a8f5c;
+        --olive-dark: #5f6f46;
+        --sage: #a8b89a;
+        --mint-soft: #dfe8d8;
+        --gold-soft: #d8c88d;
+        --text-main: #253024;
+        --text-muted: #6f7868;
+        --border-soft: #dde4d5;
+        --shadow-soft: 0 10px 30px rgba(80, 96, 60, 0.08);
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+        --font-main: 'Inter', sans-serif;
+    }
+
+    body {
+        background-color: var(--bg-main);
+        color: var(--text-main);
+        font-family: var(--font-main);
+    }
+
+    /* hero banner */
+    .hero-banner {
+        position: relative;
+        width: 100%;
+        height: 400px;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        margin-bottom: 2.5rem;
+        background-image: url("{{ url_for('static', filename='images/img.png') }}");
+        background-size: cover;
+        background-position: center 30%;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to right, rgba(0,0,0,0.5), rgba(0,0,0,0.2));
+        display: flex;
+        align-items: center;
+        padding: 0 5%;
+    }
+
+    .hero-content {
+        color: white;
+        max-width: 600px;
+    }
+
+    .hero-content .badge {
+        background-color: var(--gold-soft);
+        color: var(--text-main);
+        font-weight: 500;
+        padding: 0.4rem 1rem;
+        border-radius: 40px;
+        display: inline-block;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .hero-content h1 {
+        font-size: 3.2rem;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 1rem;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .hero-content p {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .hero-btn {
+        background-color: var(--olive-primary);
+        color: white;
+        border: none;
+        padding: 0.9rem 2.2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .hero-btn.outline {
+        background: transparent;
+        border: 2px solid white;
+        color: white;
+    }
+
+    .hero-btn:hover {
+        background-color: var(--olive-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(90, 110, 70, 0.3);
+        color: white;
+    }
+
+    .hero-btn.outline:hover {
+        background: white;
+        color: var(--text-main);
+    }
+
+    /* page header */
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 0.25rem;
+    }
+
+    .page-header .subtitle {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    /* search/filter bar */
+    .search-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        background: var(--bg-soft);
+        padding: 1rem 1.5rem;
+        border-radius: 60px;
+        align-items: center;
+    }
+
+    .search-input-wrapper {
+        flex: 2 1 300px;
+        position: relative;
+    }
+
+    .search-input-wrapper i {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    #searchInput {
+        width: 100%;
+        padding: 0.9rem 1rem 0.9rem 3rem;
+        border: 1px solid var(--border-soft);
+        border-radius: 50px;
+        background: var(--card-bg);
+        font-size: 1rem;
+        color: var(--text-main);
+    }
+
+    #searchInput:focus {
+        outline: none;
+        border-color: var(--olive-primary);
+        box-shadow: 0 0 0 3px rgba(122, 143, 92, 0.2);
+    }
+
+    .location-pill {
+        background: var(--card-bg);
+        border: 1px solid var(--border-soft);
+        border-radius: 50px;
+        padding: 0.7rem 1.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-main);
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    /* category chips */
+    .category-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .chip {
+        background: var(--card-bg);
+        border: 1px solid var(--border-soft);
+        border-radius: 40px;
+        padding: 0.6rem 1.6rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text-main);
+        cursor: pointer;
+        transition: 0.2s;
+        user-select: none;
+    }
+
+    .chip:hover {
+        background: var(--bg-soft);
+        border-color: var(--olive-primary);
+    }
+
+    .chip.active {
+        background: var(--olive-primary);
+        color: white;
+        border-color: var(--olive-primary);
+    }
+
+    /* event grid */
+    .event-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.8rem;
+        margin-top: 1rem;
+    }
+
+    @media (max-width: 1200px) {
+        .event-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 900px) {
+        .event-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+        .event-grid { grid-template-columns: 1fr; }
+    }
+
+    .event-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-soft);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .event-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 35px rgba(80, 96, 60, 0.15);
+    }
+
+    /* event image uses <img> – no CSS parser errors */
+    .event-image {
+        height: 160px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .category-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(255,255,255,0.9);
+        backdrop-filter: blur(4px);
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-main);
+        border: 1px solid var(--border-soft);
+        z-index: 2;
+    }
+
+    .event-content {
+        padding: 1.5rem 1.2rem 1.2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .event-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: var(--text-main);
+        line-height: 1.4;
+    }
+
+    .event-club {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .event-description {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        flex: 1;
+    }
+
+    .event-details {
+        border-top: 1px solid var(--border-soft);
+        padding-top: 1rem;
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .event-details p {
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-main);
+    }
+
+    .event-details i {
+        color: var(--olive-primary);
+        width: 18px;
+        font-size: 0.9rem;
+    }
+
+    .registered-count {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+
+    .event-actions {
+        margin-top: 1.2rem;
+    }
+
+    .btn-register, .badge-registered, .btn-closed {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 0.8rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: 0.2s;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-register {
+        background: var(--olive-primary);
+        color: white;
+    }
+
+    .btn-register:hover {
+        background: var(--olive-dark);
+        transform: scale(1.02);
+        color: white;
+    }
+
+    .badge-registered {
+        background: var(--sage);
+        color: var(--text-main);
+        pointer-events: none;
+    }
+
+    .btn-closed {
+        background: #e9ecef;
+        color: var(--text-muted);
+        pointer-events: none;
+        border: 1px solid var(--border-soft);
+    }
+
+    /* empty / no results state */
+    .no-events-state {
+        background: var(--bg-soft);
+        border-radius: var(--radius-lg);
+        padding: 4rem 2rem;
+        text-align: center;
+        color: var(--text-muted);
+        margin: 2rem 0;
+        display: none;
+    }
+
+    .no-events-state i {
+        font-size: 4rem;
+        color: var(--sage);
+        margin-bottom: 1rem;
+    }
+
+    .no-events-state h4 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 0.5rem;
+    }
+
+    .clear-filters-btn {
+        background: var(--olive-primary);
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        margin-top: 1.5rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .clear-filters-btn:hover {
+        background: var(--olive-dark);
+    }
+
+    /* pagination */
+    .pagination-custom {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .page-item {
+        list-style: none;
+    }
+
+    .page-link {
+        background: var(--card-bg);
+        border: 1px solid var(--border-soft);
+        border-radius: 40px !important;
+        padding: 0.6rem 1.2rem;
+        color: var(--text-main);
+        font-weight: 500;
+        transition: 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .page-item.active .page-link {
+        background: var(--olive-primary);
+        color: white;
+        border-color: var(--olive-primary);
+    }
+
+    .page-link:hover {
+        background: var(--bg-soft);
+        color: var(--olive-dark);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- hero banner -->
+    <div class="hero-banner">
+        <div class="hero-overlay">
+            <div class="hero-content">
+                <span class="badge">Campus Events</span>
+                <h1>Find Your Next Campus Experience</h1>
+                <p>Discover workshops, hackathons, cultural programs and student events happening around your university.</p>
+                <div class="hero-buttons">
+                    <a href="#events-section" class="hero-btn">Browse Events</a>
+                    <a href="#category-chips" class="hero-btn outline">Explore Categories</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <h2>All Events</h2>
+        <p class="subtitle">Browse and register for upcoming campus events across your university.</p>
+    </div>
+
+    <!-- search/filter bar -->
+    <div class="search-row">
+        <div class="search-input-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search events, clubs, workshops...">
+        </div>
+        <div class="location-pill">
+            <i class="fas fa-map-pin"></i> On Campus
+        </div>
+    </div>
+
+    <!-- category chips (clickable) -->
+    <div class="category-chips" id="category-chips">
+        <span class="chip active" data-category="all">All</span>
+        <span class="chip" data-category="hackathon">Hackathons</span>
+        <span class="chip" data-category="workshop">Workshops</span>
+        <span class="chip" data-category="techtalk">Tech Talks</span>
+        <span class="chip" data-category="cultural">Cultural</span>
+        <span class="chip" data-category="fun">Fun Events</span>
+    </div>
+
+    <!-- events section with id for scrolling -->
+    <section id="events-section">
+        <!-- event grid (populated from Flask) -->
+        {% if events.items %}
+        <div class="event-grid" id="eventGrid">
+            {% for event in events.items %}
+            {# ----- category detection with namespace (fixes Jinja scope) ----- #}
+            {% set category_keywords = {
+                'hackathon': ['hackathon', 'code', 'coding', 'ctf', 'debug', 'programming'],
+                'workshop': ['workshop', 'bootcamp', 'training', 'session', 'hands-on'],
+                'techtalk': ['talk', 'seminar', 'speaker', 'lecture', 'conference', 'tech talk'],
+                'cultural': ['dance', 'music', 'singing', 'art', 'cultural', 'festival', 'drama']
+            } %}
+            {% set title_lower = event.title.lower() %}
+            {% set desc_lower = event.description.lower() if event.description else '' %}
+            {% set combined = title_lower + ' ' + desc_lower %}
+
+            {% set ns = namespace(category='fun') %}
+            {% for cat, keywords in category_keywords.items() %}
+                {% for kw in keywords %}
+                    {% if kw in combined %}
+                        {% set ns.category = cat %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+
+            {# image count per category #}
+            {% set image_counts = {
+                'hackathon': 3,
+                'workshop': 3,
+                'techtalk': 2,
+                'cultural': 2,
+                'fun': 2
+            } %}
+            {% set count = image_counts[ns.category] %}
+            {% set idx = (event.id % count) + 1 if count > 0 else 1 %}
+            {% set image_path = 'images/events/' ~ ns.category ~ '/' ~ ns.category ~ '_' ~ idx ~ '.png' %}
+
+            {# badge color based on category #}
+            {% set badge_style = {
+                'hackathon': '#7a8f5c',
+                'workshop': '#a8b89a',
+                'techtalk': '#b3cdd1',
+                'cultural': '#d8c88d',
+                'fun': '#dfe8d8'
+            } %}
+            {% set badge_color = badge_style[ns.category] %}
+
+            {# store category as data attribute for filtering #}
+            <div class="event-card" data-category="{{ ns.category }}" 
+                 data-title="{{ event.title|lower }}" 
+                 data-club="{{ event.club_name|lower }}" 
+                 data-description="{{ event.description|lower if event.description else '' }}" 
+                 data-venue="{{ event.venue|lower }}">
+                <div class="event-image">
+                    <img src="{{ url_for('static', filename=image_path) }}" alt="{{ event.title }}" class="event-poster">
+                    <span class="category-badge" data-badge-color="{{ badge_color }}" style="color: #253024;">
+                        {{ ns.category|capitalize }}
+                    </span>
+                </div>
+                <div class="event-content">
+                    <h5 class="event-title">{{ event.title }}</h5>
+                    <p class="event-club"><i class="fas fa-users"></i> {{ event.club_name }}</p>
+                    <p class="event-description">
+                        {{ event.description[:100] }}{% if event.description and event.description|length > 100 %}...{% endif %}
+                    </p>
+                    <div class="event-details">
+                        <p><i class="fas fa-calendar-alt"></i> {{ event.event_date.strftime('%b %d, %Y') }}</p>
+                        <p><i class="fas fa-clock"></i> {{ event.event_time.strftime('%I:%M %p') }}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> {{ event.venue }}</p>
+                    </div>
+                    <div class="registered-count">
+                        <i class="fas fa-user-check"></i> {{ event.registration_count() }} registered
+                    </div>
+                    <div class="event-actions">
+                        {% if event.id in registered_event_ids %}
+                            <span class="badge-registered"><i class="fas fa-check-circle"></i> Registered</span>
+                        {% elif event.is_registration_open() %}
+                            <a href="{{ url_for('student.register_event', event_id=event.id) }}" class="btn-register">Register Now</a>
+                        {% else %}
+                            <span class="btn-closed">Registration Closed</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- no results state (hidden by default) -->
+        <div class="no-events-state" id="noEventsState">
+            <i class="fas fa-calendar-times"></i>
+            <h4>No matching events found</h4>
+            <p>Try another keyword or clear the filters.</p>
+            <button class="clear-filters-btn" id="clearFiltersBtn">Clear Filters</button>
+        </div>
+
+        <!-- pagination (redesigned) -->
+        {% if events.pages > 1 %}
+        <nav>
+            <ul class="pagination-custom">
+                {% if events.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('student.events', page=events.prev_num) }}"><i class="fas fa-chevron-left"></i> Previous</a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in events.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == events.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('student.events', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if events.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('student.events', page=events.next_num) }}">Next <i class="fas fa-chevron-right"></i></a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <!-- if no events at all from backend -->
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h4>No events found right now</h4>
+            <p>Please check back later for new campus activities.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+    (function() {
+        // get elements
+        const searchInput = document.getElementById('searchInput');
+        const categoryChips = document.querySelectorAll('.chip');
+        const eventCards = document.querySelectorAll('.event-card');
+        const noEventsState = document.getElementById('noEventsState');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const eventGrid = document.getElementById('eventGrid');
+
+        // apply dynamic badge colors
+        document.querySelectorAll('.category-badge').forEach(badge => {
+            const color = badge.dataset.badgeColor;
+            if (color) {
+                badge.style.backgroundColor = color;
+            }
+        });
+
+        let activeCategory = 'all';
+        let searchTerm = '';
+
+        // helper: filter events
+        function filterEvents() {
+            let visibleCount = 0;
+
+            eventCards.forEach(card => {
+                const category = card.dataset.category;
+                const title = card.dataset.title || '';
+                const club = card.dataset.club || '';
+                const description = card.dataset.description || '';
+                const venue = card.dataset.venue || '';
+
+                // category match
+                const categoryMatch = (activeCategory === 'all') || (category === activeCategory);
+
+                // search match (check title, club, description, venue)
+                let searchMatch = true;
+                if (searchTerm.trim() !== '') {
+                    const term = searchTerm.toLowerCase().trim();
+                    searchMatch = title.includes(term) || club.includes(term) || description.includes(term) || venue.includes(term);
+                }
+
+                if (categoryMatch && searchMatch) {
+                    card.style.display = 'flex';  // event cards are flex column
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // show/hide no events state
+            if (visibleCount === 0 && eventCards.length > 0) {
+                noEventsState.style.display = 'block';
+                if (eventGrid) eventGrid.style.display = 'none';
+            } else {
+                noEventsState.style.display = 'none';
+                if (eventGrid) eventGrid.style.display = 'grid';
+            }
+        }
+
+        // search input listener
+        searchInput.addEventListener('input', function(e) {
+            searchTerm = e.target.value;
+            filterEvents();
+        });
+
+        // category chip listeners
+        categoryChips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                // remove active class from all chips
+                categoryChips.forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                activeCategory = this.dataset.category;
+                filterEvents();
+            });
+        });
+
+        // clear filters button
+        clearFiltersBtn.addEventListener('click', function() {
+            // reset search input
+            searchInput.value = '';
+            searchTerm = '';
+            // reset category to 'all'
+            activeCategory = 'all';
+            categoryChips.forEach(c => c.classList.remove('active'));
+            document.querySelector('.chip[data-category="all"]').classList.add('active');
+            filterEvents();
+        });
+
+        // smooth scroll for hero buttons
+        document.querySelectorAll('.hero-btn[href^="#"]').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // if there are no event cards at all, hide filter UI pieces that don't apply
+        if (eventCards.length === 0) {
+            // hide chips, search, etc. if no events (already handled by backend empty state)
+        }
+    })();
+</script>
+{% endblock %}

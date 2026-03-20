@@ -1,0 +1,247 @@
+{% extends "base_student.html" %}
+
+{% block title %}Registration Successful - Campus Events{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1.2rem 3rem;
+    }
+
+    .success-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+    }
+
+    .success-grid {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        min-height: 520px;
+    }
+
+    .success-image-wrap {
+        background: #f3f7ed;
+        height: 100%;
+    }
+
+    .success-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .success-content {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .success-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(90, 143, 61, 0.12);
+        color: #2f7d32;
+        border-radius: 999px;
+        padding: 0.5rem 0.95rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        width: fit-content;
+        animation: popIn 0.5s ease;
+    }
+
+    .success-title {
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: #7a1f2b;
+        margin-bottom: 0.7rem;
+        line-height: 1.2;
+    }
+
+    .success-subtitle {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .info-box {
+        background: #fafcf7;
+        border: 1px solid var(--border-light);
+        border-radius: 18px;
+        padding: 1rem;
+    }
+
+    .info-box h6 {
+        margin: 0 0 0.45rem;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #b58a00;
+        font-weight: 700;
+    }
+
+    .info-box p {
+        margin: 0;
+        color: #2f5da8;
+        font-weight: 700;
+    }
+
+    .access-code-box {
+        background: linear-gradient(135deg, #fff7d6, #f7f0b7);
+        border: 1px solid #e5d782;
+        border-radius: 22px;
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .access-code-box h5 {
+        margin: 0 0 0.55rem;
+        color: #6f5b00;
+        font-weight: 700;
+    }
+
+    .access-code-value {
+        font-size: 2rem;
+        font-family: var(--font-mono);
+        color: #2f7d32;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .success-actions {
+        display: flex;
+        gap: 0.9rem;
+        flex-wrap: wrap;
+    }
+
+    .success-btn {
+        border: none;
+        border-radius: 16px;
+        padding: 0.9rem 1.3rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+
+    .success-btn.primary {
+        background: #2f7d32;
+        color: white;
+        animation: glowBtn 1s ease;
+    }
+
+    .success-btn.primary:hover {
+        background: #256529;
+        color: white;
+    }
+
+    .success-btn.secondary {
+        background: #eef3e7;
+        color: var(--text-dark);
+        border: 1px solid var(--border-light);
+    }
+
+    .success-btn.secondary:hover {
+        color: var(--text-dark);
+        transform: translateY(-2px);
+    }
+
+    @keyframes popIn {
+        from { opacity: 0; transform: scale(0.85); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes glowBtn {
+        0% { box-shadow: 0 0 0 rgba(47, 125, 50, 0); }
+        50% { box-shadow: 0 0 18px rgba(47, 125, 50, 0.25); }
+        100% { box-shadow: 0 0 0 rgba(47, 125, 50, 0); }
+    }
+
+    @media (max-width: 900px) {
+        .success-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .success-image-wrap {
+            height: 260px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-page">
+    <div class="success-card">
+        <div class="success-grid">
+            <div class="success-image-wrap">
+                <img src="{{ url_for('static', filename=event_image_path) }}" alt="{{ event.title }}" class="success-image">
+            </div>
+
+            <div class="success-content">
+                <div class="success-badge">
+                    <i class="fas fa-circle-check"></i> Registration Successful
+                </div>
+
+                <h1 class="success-title">{{ event.title }}</h1>
+                <p class="success-subtitle">
+                    Your seat is confirmed. Keep your access code safe and show it at the event entrance.
+                </p>
+
+                <div class="info-grid">
+                    <div class="info-box">
+                        <h6>Club</h6>
+                        <p>{{ event.club_name }}</p>
+                    </div>
+                    <div class="info-box">
+                        <h6>Date</h6>
+                        <p>{{ event.event_date.strftime('%A, %B %d, %Y') }}</p>
+                    </div>
+                    <div class="info-box">
+                        <h6>Time</h6>
+                        <p>{{ event.event_time.strftime('%I:%M %p') }}</p>
+                    </div>
+                    <div class="info-box">
+                        <h6>Venue</h6>
+                        <p>{{ event.venue }}</p>
+                    </div>
+                </div>
+
+                <div class="access-code-box">
+                    <h5>Your Entry Access Code</h5>
+                    <div class="access-code-value">{{ registration.access_code }}</div>
+                </div>
+
+                <div class="success-actions">
+                    <a href="{{ url_for('student.my_registrations') }}" class="success-btn primary">
+                        <i class="fas fa-list-check"></i> Go to My Registrations
+                    </a>
+                    <a href="{{ url_for('student.events') }}" class="success-btn secondary">
+                        <i class="fas fa-calendar-alt"></i> Explore More Events
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

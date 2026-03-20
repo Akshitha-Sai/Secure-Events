@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Events · Secure · olive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ----- 🌿 olive‑green palette (exact from spec) ----- */
+        :root {
+            --primary-olive: #556B2F;        /* main brand */
+            --dark-olive: #3F4F24;            /* navbar, headers */
+            --medium-olive: #6B7F3E;           /* buttons, highlights */
+            --light-olive-panel: #DDE5D0;      /* cards / panels background */
+            --bg-page: #F6F8F2;                 /* entire page background */
+            --safe-green: #5A8F3D;              /* status – safe */
+            --warning-yellow: #C6A700;           /* status – warning */
+            --attack-red: #A72703;                /* status – danger */
+            --text-dark: #2F2F2F;                  /* main text */
+            --text-secondary: #6B7280;              /* secondary text */
+            --border-light: #E2E8D5;                 /* soft olive‑tinted border */
+            --card-bg: #FFFFFF;                        /* cards white */
+            --card-shadow: 0 4px 12px rgba(85, 107, 47, 0.08);
+            --glow-effect: 0 0 12px rgba(85, 107, 47, 0.15);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'Space Grotesk', 'Fira Code', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ---------- navbar (dark olive, white text) ---------- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            background-color: var(--dark-olive);
+            padding-left: 2rem;
+            padding-right: 2rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            color: white;
+            letter-spacing: -0.02em;
+        }
+
+        .logo span {
+            color: var(--light-olive-panel);  /* soft olive accent */
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-links a:hover {
+            color: var(--light-olive-panel);
+        }
+
+        .admin-nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            margin-left: 0.5rem;
+            padding-left: 0.5rem;
+            border-left: 1px solid var(--light-olive-panel);
+        }
+        .admin-nav-link:hover {
+            color: white;
+        }
+
+        /* ---------- hero ---------- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 0 3rem 0;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.2;
+            max-width: 900px;
+            margin-bottom: 1.5rem;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 span {
+            color: var(--primary-olive);      /* olive highlight */
+        }
+
+        .hero .subhead {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin-bottom: 2.5rem;
+            border-right: 2px solid var(--primary-olive);
+            padding-right: 1rem;
+            display: inline-block;
+        }
+
+        /* ---------- buttons (olive tones) ---------- */
+        .btn {
+            padding: 14px 36px;
+            margin: 0 10px 16px 10px;
+            border: none;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: var(--font-mono);
+            box-shadow: var(--card-shadow);
+        }
+
+        .student {
+            background: var(--medium-olive);   /* #6B7F3E */
+            color: white;
+            border: none;
+        }
+
+        .student:hover {
+            background: var(--primary-olive);  /* #556B2F */
+            box-shadow: 0 8px 20px rgba(85, 107, 47, 0.3);
+            transform: scale(1.05);
+        }
+
+        .admin {
+            background: transparent;
+            color: var(--medium-olive);
+            border: 1.5px solid var(--medium-olive);
+        }
+
+        .admin:hover {
+            background: var(--medium-olive);
+            color: white;
+            box-shadow: 0 8px 20px rgba(85, 107, 47, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* ---------- section titles ---------- */
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin: 3rem 0 2rem;
+            position: relative;
+            display: inline-block;
+            font-family: var(--font-mono);
+            color: var(--text-dark);
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-olive), transparent);
+        }
+
+        .glow-text {
+            color: var(--medium-olive);       /* balanced olive */
+            font-weight: 500;
+        }
+
+        /* ---------- cards with olive left border ---------- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2rem 1.5rem;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--primary-olive);  /* olive accent */
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .card:hover {
+            border-color: var(--primary-olive);
+            box-shadow: 0 8px 30px rgba(85, 107, 47, 0.15);
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--primary-olive);
+            font-family: var(--font-mono);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ---------- steps (how it works) ---------- */
+        .steps-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+        .step {
+            flex: 1 1 200px;
+            text-align: center;
+            background: var(--card-bg);
+            border-radius: 40px;
+            padding: 2rem 1rem;
+            border: 1px solid var(--border-light);
+            transition: 0.3s;
+        }
+        .step:hover {
+            border-color: var(--primary-olive);
+            box-shadow: 0 8px 20px rgba(85, 107, 47, 0.1);
+        }
+        .step .step-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--medium-olive);      /* medium olive */
+            font-family: var(--font-mono);
+            opacity: 0.8;
+        }
+        .step h4 {
+            font-size: 1.5rem;
+            margin: 0.5rem 0;
+            color: var(--text-dark);
+        }
+        .step p {
+            color: var(--text-secondary);
+        }
+
+        /* ---------- footer ---------- */
+        .footer {
+            margin-top: 6rem;
+            padding: 3rem 0;
+            border-top: 1px solid var(--border-light);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .footer span {
+            color: var(--primary-olive);
+        }
+
+        .footer .admin-link {
+            color: var(--primary-olive);
+            opacity: 0.8;
+            text-decoration: none;
+            margin-left: 1rem;
+            padding-left: 1rem;
+            border-left: 1px solid var(--border-light);
+        }
+        .footer .admin-link:hover {
+            opacity: 1;
+            color: var(--dark-olive);
+        }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 700px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                gap: 1.2rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navbar (now dark olive, white text) -->
+        <nav class="navbar">
+            <div class="logo">Secure<span>|</span>Events</div>
+            <div class="nav-links">
+                <a href="#">Home</a>
+                <a href="#explore-events">Events</a>
+                <a href="#">About</a>
+                <a href="/login">Login</a>
+                <a href="/admin/login" class="admin-nav-link">Admin</a>
+            </div>
+        </nav>
+
+        <!-- Hero section (olive accents) -->
+        <section class="hero">
+            <h1>DISCOVER EVENTS. <span>RESERVE YOUR SPOT.</span></h1>
+            <div class="subhead">Join hackathons, workshops, tech talks, and campus events using a simple registration platform.</div>
+            <div style="margin-top: 1rem;">
+                <button class="btn student" onclick="goStudent()">Get Started</button>
+                <a href="#explore-events" style="text-decoration: none;"><button class="btn admin">Explore Events</button></a>
+            </div>
+        </section>
+
+        <!-- Explore Event Types -->
+        <section id="explore-events">
+            <h2 class="section-title"> explore event types  <span class="glow-text">//</span></h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Hackathons</h3>
+                    <p>Code, innovate, and compete in high‑energy coding sprints with fellow students.</p>
+                </div>
+                <div class="card">
+                    <div class="feature-icon">🛠</div>
+                    <h3>Workshops</h3>
+                    <p>Hand‑on sessions to learn new skills — from cybersecurity to app development.</p>
+                </div>
+                <div class="card">
+                    <div class="feature-icon">🎤</div>
+                    <h3>Tech Talks</h3>
+                    <p>Industry experts and professors share insights on cutting‑edge technologies.</p>
+                </div>
+                <div class="card">
+                    <div class="feature-icon">🎉</div>
+                    <h3>Fun Events</h3>
+                    <p>Game nights, quizzes, and social mixers to unwind and connect.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Smooth experience -->
+        <section id="smooth-experience">
+            <h2 class="section-title"> built for a smooth event experience  <span class="glow-text">//</span></h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Fast Registration</h3>
+                    <p>One‑click sign‑ups and instant access codes — no paperwork, no delays.</p>
+                </div>
+                <div class="card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Secure Platform</h3>
+                    <p>Your data is protected with modern encryption and privacy‑first practices.</p>
+                </div>
+                <div class="card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Smart Monitoring</h3>
+                    <p>We keep an eye on system health so you enjoy reliable access anytime.</p>
+                </div>
+                <div class="card">
+                    <div class="feature-icon">🧑‍💻</div>
+                    <h3>Admin Managed</h3>
+                    <p>Event organizers have powerful tools to create and manage events seamlessly.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works">
+            <h2 class="section-title"> how it works  <span class="glow-text">//</span></h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h4>Browse Events</h4>
+                    <p>Explore categories and find what excites you.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h4>Register</h4>
+                    <p>Secure your spot with one click.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h4>Attend</h4>
+                    <p>Show up and enjoy — we'll handle the rest.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Secure Events — <span>v2.1.3</span> — your gateway to campus activities
+                <a href="/admin/login" class="admin-link">Admin Access</a>
+            </p>
+            <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.6;">📍 secure • simple • student‑first</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript functions (unchanged) -->
+    <script>
+        function goStudent(){
+            window.location.href = "/login";
+        }
+
+        function goAdmin(){
+            window.location.href = "/admin/login";
+        }
+
+        function goRegister(){
+            window.location.href = "/register";
+        }
+    </script>
+
+    <!-- Smooth scroll for internal anchors (unchanged) -->
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>

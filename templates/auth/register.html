@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Register - Campus Events</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-olive: #556B2F;
+            --dark-olive: #3F4F24;
+            --medium-olive: #6B7F3E;
+            --light-olive-panel: #DDE5D0;
+            --bg-page: #F6F8F2;
+            --text-dark: #2F2F2F;
+            --text-secondary: #6B7280;
+            --border-light: #E2E8D5;
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 12px 30px rgba(85, 107, 47, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f7f9f3 0%, #eef3e6 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        .auth-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+        }
+
+        /* LEFT SIDE */
+        .showcase-panel {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, rgba(63,79,36,0.95), rgba(85,107,47,0.92));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .slideshow {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top right, rgba(25, 33, 14, 0.72), rgba(85, 107, 47, 0.28));
+            z-index: 2;
+        }
+
+        .showcase-content {
+            position: relative;
+            z-index: 3;
+            max-width: 360px;
+        }
+
+        .showcase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.18);
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .showcase-content h1 {
+            font-size: 2.1rem;
+            line-height: 1.15;
+            margin-bottom: 0.9rem;
+            font-weight: 700;
+        }
+
+        .typing {
+            font-weight: 700;
+            font-size: 1rem;
+            min-height: 28px;
+            margin-bottom: 0.9rem;
+            color: #f5f8ee;
+        }
+
+        .showcase-content p {
+            margin: 0;
+            font-size: 0.96rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.88);
+        }
+
+        /* RIGHT SIDE */
+        .form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            padding: 2.3rem;
+            border-radius: 26px;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--card-shadow);
+        }
+
+        .auth-header {
+            margin-bottom: 1.4rem;
+        }
+
+        .brand-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: var(--primary-olive);
+            font-weight: 700;
+            margin-bottom: 0.7rem;
+        }
+
+        .auth-header h2 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .auth-header p {
+            margin: 0.45rem 0 0;
+            color: var(--text-secondary);
+        }
+
+        .alert {
+            border-radius: 14px;
+            font-size: 0.95rem;
+        }
+
+        .auth-form .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .auth-form label {
+            display: block;
+            font-weight: 600;
+            color: var(--dark-olive);
+            margin-bottom: 0.42rem;
+        }
+
+        .form-control {
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            padding: 0.9rem 1rem;
+            min-height: 52px;
+            box-shadow: none;
+            font-size: 0.96rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--medium-olive);
+            box-shadow: 0 0 0 0.18rem rgba(107, 127, 62, 0.14);
+        }
+
+        .form-text {
+            color: var(--text-secondary) !important;
+            font-size: 0.84rem;
+            margin-top: 0.35rem;
+        }
+
+        .btn-register {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-olive), var(--medium-olive));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 0.95rem 1rem;
+            min-height: 54px;
+            font-weight: 700;
+            margin-top: 0.35rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, var(--dark-olive), var(--primary-olive));
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(85, 107, 47, 0.22);
+        }
+
+        .auth-footer {
+            margin-top: 1.2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .auth-footer a {
+            color: var(--primary-olive);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .honeypot-field {
+            position: absolute !important;
+            left: -9999px !important;
+            width: 1px !important;
+            height: 1px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        @media (max-width: 1100px) {
+            .auth-page {
+                grid-template-columns: 0.72fr 1.28fr;
+            }
+
+            .auth-card {
+                max-width: 520px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .auth-page {
+                grid-template-columns: 1fr;
+            }
+
+            .showcase-panel {
+                min-height: 280px;
+                padding: 1.6rem;
+            }
+
+            .showcase-content {
+                max-width: 500px;
+            }
+
+            .showcase-content h1 {
+                font-size: 1.9rem;
+            }
+
+            .form-panel {
+                min-height: auto;
+                padding-top: 1rem;
+                padding-bottom: 2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .showcase-panel {
+                min-height: 240px;
+                padding: 1.2rem;
+            }
+
+            .showcase-content h1 {
+                font-size: 1.6rem;
+            }
+
+            .showcase-content p,
+            .typing {
+                font-size: 0.9rem;
+            }
+
+            .auth-card {
+                padding: 1.35rem;
+                border-radius: 20px;
+            }
+
+            .auth-header h2 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-page">
+
+    <!-- LEFT SIDE -->
+    <section class="showcase-panel">
+        <div class="slideshow">
+            <div class="slide active">
+                <img src="{{ url_for('static', filename='images/events/techtalk/techtalk_1.png') }}" alt="Tech Talk Event">
+            </div>
+            <div class="slide">
+                <img src="{{ url_for('static', filename='images/events/cultural/cultural_1.png') }}" alt="Cultural Event">
+            </div>
+            <div class="slide">
+                <img src="{{ url_for('static', filename='images/events/hackathon/hackathon_1.png') }}" alt="Hackathon Event">
+            </div>
+        </div>
+
+        <div class="overlay"></div>
+
+        <div class="showcase-content">
+            <div class="showcase-badge">
+                <i class="fas fa-calendar-check"></i>
+                <span>Student Events Portal</span>
+            </div>
+
+            <h1>Join campus events without missing your chance.</h1>
+            <div class="typing" id="typingText"></div>
+            <p>
+                Workshops, hackathons, and cultural events — all in one secure place for students.
+            </p>
+        </div>
+    </section>
+
+    <!-- RIGHT SIDE -->
+    <section class="form-panel">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="brand-line">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Secure | Events</span>
+                </div>
+                <h2>Create Account</h2>
+                <p>Register as a student and start booking your event spots.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" class="auth-form" autocomplete="off">
+                <div class="honeypot-field" aria-hidden="true">
+                    <label for="website">Website</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                    <small class="form-text">Minimum 6 characters</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                </div>
+
+                <button type="submit" class="btn btn-register">
+                    <i class="fas fa-user-plus me-2"></i>Register
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // slideshow
+    const slides = document.querySelectorAll(".slide");
+    let slideIndex = 0;
+
+    setInterval(() => {
+        slides[slideIndex].classList.remove("active");
+        slideIndex = (slideIndex + 1) % slides.length;
+        slides[slideIndex].classList.add("active");
+    }, 3200);
+
+    // typing effect
+    const texts = [
+        "Get your spot booked.",
+        "Join amazing student events.",
+        "Register fast and stay updated."
+    ];
+
+    let tIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typing = document.getElementById("typingText");
+
+    function typeEffect() {
+        const current = texts[tIndex];
+
+        if (!isDeleting) {
+            typing.textContent = current.substring(0, charIndex + 1);
+            charIndex++;
+
+            if (charIndex === current.length) {
+                isDeleting = true;
+                setTimeout(typeEffect, 1200);
+                return;
+            }
+        } else {
+            typing.textContent = current.substring(0, charIndex - 1);
+            charIndex--;
+
+            if (charIndex === 0) {
+                isDeleting = false;
+                tIndex = (tIndex + 1) % texts.length;
+            }
+        }
+
+        setTimeout(typeEffect, isDeleting ? 40 : 70);
+    }
+
+    typeEffect();
+</script>
+
+</body>
+</html>

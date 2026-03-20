@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login · Secure Events</title>
+    <!-- Fonts & icons (Bootstrap & Font Awesome are kept for structure, but we override with custom styles) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ----- 🌿 olive‑green palette (exact from spec) ----- */
+        :root {
+            --primary-olive: #556B2F;        /* main brand */
+            --dark-olive: #3F4F24;            /* deep accents */
+            --medium-olive: #6B7F3E;           /* buttons, highlights */
+            --light-olive-panel: #DDE5D0;      /* panels / left background */
+            --bg-page: #F6F8F2;                 /* page background */
+            --text-dark: #2F2F2F;                /* main text */
+            --text-secondary: #6B7280;            /* secondary text */
+            --border-light: #D4DCC8;               /* soft olive border */
+            --card-bg: #FFFFFF;                      /* white cards */
+            --card-shadow: 0 4px 20px rgba(85, 107, 47, 0.08);
+            --glow-effect: 0 0 12px rgba(85, 107, 47, 0.15);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'Space Grotesk', 'Fira Code', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* split layout – exactly like student login */
+        .split-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* left visual side – light olive panel with subtle moving animation */
+        .visual-side {
+            width: 40%;
+            background: var(--light-olive-panel);  /* #DDE5D0 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* animated elements */
+        .floating-orb {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: var(--primary-olive);
+            filter: blur(80px);
+            opacity: 0.15;
+            bottom: -80px;
+            right: -80px;
+            animation: float 8s infinite alternate ease-in-out;
+        }
+
+        .floating-orb2 {
+            width: 200px;
+            height: 200px;
+            background: var(--medium-olive);
+            filter: blur(70px);
+            opacity: 0.1;
+            top: -60px;
+            left: -60px;
+            position: absolute;
+            animation: float2 10s infinite alternate ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-30px, -20px) scale(1.1); }
+        }
+
+        @keyframes float2 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 30px) scale(1.2); }
+        }
+
+        .visual-content {
+            max-width: 400px;
+            z-index: 2;
+            text-align: left;
+        }
+
+        .visual-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: var(--dark-olive);
+        }
+
+        .visual-content p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            border-left: 3px solid var(--primary-olive);
+            padding-left: 1.5rem;
+        }
+
+        .shield-icon {
+            font-size: 3rem;
+            color: var(--primary-olive);
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        /* right side – white form card */
+        .form-side {
+            width: 60%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background: var(--bg-page);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border-radius: 32px;
+            padding: 3rem 2.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-light);
+        }
+
+        .login-card h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-family: var(--font-mono);
+            color: var(--primary-olive);
+        }
+
+        .login-card .sub {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        /* form groups (override bootstrap) */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            pointer-events: none;
+            color: var(--medium-olive);
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 14px 16px 14px 48px;
+            color: var(--text-dark);
+            font-size: 1rem;
+            transition: all 0.2s;
+            font-family: var(--font-main);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-olive);
+            box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #9CA3AF;
+            font-weight: 400;
+        }
+
+        /* checkbox styling */
+        .form-check {
+            margin: 1.5rem 0;
+        }
+
+        .form-check-input {
+            background-color: var(--bg-page);
+            border: 1px solid var(--border-light);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-olive);
+            border-color: var(--primary-olive);
+        }
+
+        .form-check-label {
+            color: var(--text-secondary);
+        }
+
+        /* login button */
+        .btn-login {
+            width: 100%;
+            background: var(--medium-olive);
+            border: none;
+            color: white;
+            padding: 16px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-top: 0.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .btn-login:hover {
+            background: var(--primary-olive);
+            box-shadow: 0 8px 20px rgba(85, 107, 47, 0.25);
+            transform: scale(1.02);
+            color: white;
+        }
+
+        /* alerts (flash messages) */
+        .alert {
+            border-radius: 16px;
+            border: none;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .alert-danger {
+            background-color: #FEF2F2;
+            color: var(--attack-red, #A72703);
+            border-left: 4px solid var(--attack-red, #A72703);
+        }
+
+        .alert-success {
+            background-color: #F0F9EB;
+            color: var(--safe-green, #5A8F3D);
+            border-left: 4px solid var(--safe-green, #5A8F3D);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .auth-footer a {
+            color: var(--primary-olive);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-footer a:hover {
+            color: var(--dark-olive);
+            text-decoration: underline;
+        }
+
+        /* responsive */
+        @media (max-width: 900px) {
+            .split-container {
+                flex-direction: column;
+            }
+            .visual-side, .form-side {
+                width: 100%;
+            }
+            .visual-side {
+                min-height: 280px;
+            }
+            .visual-content h1 {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-container">
+        <!-- Left visual side with animated orbs -->
+        <div class="visual-side">
+            <div class="floating-orb"></div>
+            <div class="floating-orb2"></div>
+            <div class="visual-content">
+                <div class="shield-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>Admin<br>Portal</h1>
+                <p>Secure access for event organizers. Monitor, manage, and oversee campus events.</p>
+                <!-- subtle decorative dots -->
+                <div style="display: flex; gap: 0.5rem; margin-top: 2rem;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary-olive); box-shadow: 0 0 8px var(--primary-olive);"></span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--medium-olive);"></span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--dark-olive);"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right form side -->
+        <div class="form-side">
+            <div class="login-card">
+                <h2>Admin Login</h2>
+                <div class="sub">Enter your credentials to manage events</div>
+
+                <!-- Flash messages (exactly as provided) -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Admin login form -->
+                <form method="POST" class="auth-form">
+                    <!-- Email field with icon -->
+                    <div class="form-group">
+                        <label for="email">Admin Email</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon"><i class="far fa-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="admin@college.edu" required>
+                        </div>
+                    </div>
+
+                    <!-- Password field with icon -->
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <!-- Remember me checkbox -->
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+
+                    <!-- Submit button -->
+                    <button type="submit" class="btn btn-login">Admin Login</button>
+                </form>
+
+                <!-- Footer link back to student login -->
+                <div class="auth-footer">
+                    <p><a href="{{ url_for('auth.login') }}"><i class="fas fa-arrow-left"></i> Back to Student Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (for alert close buttons, etc.) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+:root {
+    --primary: #6B7F3E;
+    --accent: #FCB53B;
+    --danger: #A72703;
+    --light: #F9FAF7;
+    --white: #FFFFFF;
+    --dark: #1F2937;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--light);
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+/* Navbar */
+.navbar-student {
+    background-color: var(--white);
+    border-bottom: 1px solid #e9ecef;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary) !important;
+}
+
+.navbar-brand i {
+    margin-right: 0.5rem;
+}
+
+.nav-link {
+    color: var(--dark) !important;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--primary) !important;
+}
+
+.navbar-nav .active .nav-link {
+    color: var(--primary) !important;
+}
+
+/* Content Area */
+.content-student {
+    min-height: calc(100vh - 200px);
+    padding: 40px 0;
+}
+
+/* Hero Section */
+.hero-section {
+    text-align: center;
+}
+
+.hero-section h1 {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
+
+.hero-section .lead {
+    font-size: 1.2rem;
+}
+
+/* Event Card */
+.event-card {
+    background-color: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.event-image {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.event-image-placeholder {
+    font-size: 4rem;
+    color: var(--white);
+    opacity: 0.8;
+}
+
+.event-content {
+    padding: 24px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.event-title {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 8px;
+    line-height: 1.3;
+}
+
+.event-club {
+    font-size: 0.9rem;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.event-details {
+    flex-grow: 1;
+    margin-bottom: 16px;
+}
+
+.event-details p {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+}
+
+.event-details i {
+    width: 20px;
+    margin-right: 8px;
+    color: var(--primary);
+}
+
+.event-actions {
+    margin-top: auto;
+}
+
+.event-actions .btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.event-actions .btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.event-actions .btn-primary:hover {
+    background-color: #5a6c34;
+    border-color: #5a6c34;
+    transform: scale(1.05);
+}
+
+/* Alerts */
+.alerts-container {
+    padding: 20px 0;
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: #5a6c34;
+    border-color: #5a6c34;
+    transform: scale(1.05);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--white);
+}
+
+/* Registrations Table */
+.registrations-table {
+    background-color: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.registrations-table thead {
+    background-color: #f3f4f6;
+}
+
+.registrations-table th {
+    font-weight: 600;
+    color: var(--dark);
+    padding: 16px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.registrations-table td {
+    padding: 16px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.access-code {
+    background-color: #f9faf7;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+}
+
+/* Profile Card */
+.profile-card {
+    background-color: var(--white);
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.profile-avatar {
+    font-size: 5rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.profile-info {
+    background-color: #f9faf7;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-item .label {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.info-item .value {
+    color: #6b7280;
+}
+
+/* Footer */
+.footer-student {
+    background-color: var(--white);
+    border-top: 1px solid #e9ecef;
+    padding: 30px 0;
+    text-align: center;
+    color: #6b7280;
+    margin-top: 60px;
+}
+
+/* Event Details Card */
+.event-details-card {
+    background-color: var(--white);
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.event-info {
+    background-color: #f9faf7;
+    padding: 24px;
+    border-radius: 8px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.info-value {
+    color: #6b7280;
+}
+
+.description-section h5 {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+
+    .event-card {
+        margin-bottom: 1.5rem;
+    }
+
+    .navbar-nav {
+        text-align: center;
+    }
+
+    .registrations-table {
+        font-size: 0.9rem;
+    }
+
+    .event-details p {
+        font-size: 0.85rem;
+    }
+}

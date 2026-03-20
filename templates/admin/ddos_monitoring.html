@@ -1,0 +1,1161 @@
+{% extends "base_admin.html" %}
+
+{% block title %}DDoS Monitoring{% endblock %}
+{% block page_title %}DDoS Monitoring & Attack Detection{% endblock %}
+
+{% block content %}
+<style>
+    .monitor-page {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .system-alert-banner {
+        border-radius: 22px;
+        padding: 1rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border: 1px solid var(--border-light);
+        box-shadow: var(--card-shadow);
+        background: var(--card-bg);
+        flex-wrap: wrap;
+    }
+
+    .system-alert-left {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-width: 0;
+    }
+
+    .system-alert-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    .system-alert-text h4 {
+        margin: 0 0 0.25rem;
+        font-size: 1.05rem;
+        color: var(--text-dark);
+    }
+
+    .system-alert-text p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.92rem;
+    }
+
+    .system-alert-right {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .banner-healthy .system-alert-icon { background: #6B7F3E; }
+    .banner-suspicious .system-alert-icon { background: #D4A017; }
+    .banner-under_attack .system-alert-icon { background: #A72703; }
+
+    .banner-healthy { background: rgba(107, 127, 62, 0.07); }
+    .banner-suspicious { background: rgba(212, 160, 23, 0.08); }
+    .banner-under_attack { background: rgba(167, 39, 3, 0.08); }
+
+    .mode-badge,
+    .status-badge,
+    .risk-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.38rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+
+    .mode-normal,
+    .status-healthy,
+    .risk-safe {
+        background: rgba(107, 127, 62, 0.14);
+        color: #5E6F35;
+    }
+
+    .mode-safe,
+    .status-suspicious,
+    .risk-slightly_suspicious {
+        background: rgba(212, 160, 23, 0.14);
+        color: #A07800;
+    }
+
+    .risk-highly_suspicious {
+        background: rgba(255, 140, 0, 0.14);
+        color: #C96A00;
+    }
+
+    .mode-defense,
+    .status-under_attack,
+    .risk-danger,
+    .risk-alert {
+        background: rgba(167, 39, 3, 0.12);
+        color: #A72703;
+    }
+
+    .intelligence-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .intel-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 22px;
+        padding: 1rem 1.05rem;
+        box-shadow: var(--card-shadow);
+        min-height: 98px;
+    }
+
+    .intel-card h6 {
+        margin: 0 0 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 600;
+    }
+
+    .intel-main-value {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .heartbeat-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 1.6s infinite;
+        box-shadow: 0 0 0 rgba(0,0,0,0.2);
+    }
+
+    .heartbeat-healthy { background: #6B7F3E; }
+    .heartbeat-suspicious { background: #D4A017; }
+    .heartbeat-attack { background: #A72703; }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(0,0,0,0.18);
+        }
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 10px rgba(0,0,0,0);
+        }
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(0,0,0,0);
+        }
+    }
+
+    .security-meter-wrap {
+        margin-top: 0.5rem;
+    }
+
+    .security-meter-bar {
+        width: 100%;
+        height: 12px;
+        background: #edf2e6;
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .security-meter-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #A72703 0%, #D4A017 50%, #6B7F3E 100%);
+        border-radius: 999px;
+        transition: width 0.4s ease;
+    }
+
+    .security-meter-label {
+        margin-top: 0.5rem;
+        color: var(--text-dark);
+        font-weight: 700;
+        font-family: var(--font-mono);
+        font-size: 0.92rem;
+    }
+
+    .monitor-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 22px;
+        padding: 1.1rem;
+        box-shadow: var(--card-shadow);
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 100px;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        min-width: 0;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(85, 107, 47, 0.12);
+    }
+
+    .stat-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+        box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+    }
+
+    .stat-content {
+        min-width: 0;
+    }
+
+    .stat-content h6 {
+        margin: 0 0 0.35rem;
+        color: var(--text-secondary);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .stat-content h3 {
+        margin: 0;
+        font-size: 1.7rem;
+        line-height: 1;
+        font-family: var(--font-mono);
+        color: var(--text-dark);
+    }
+
+    .monitor-live {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 22px;
+        padding: 1.2rem;
+        box-shadow: var(--card-shadow);
+    }
+
+    .monitor-live-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .monitor-live-header h5 {
+        margin: 0;
+        color: var(--dark-olive);
+        font-family: var(--font-mono);
+        font-size: 1.03rem;
+    }
+
+    .monitor-live-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .live-item {
+        background: #f8faf4;
+        border: 1px solid var(--border-light);
+        border-radius: 18px;
+        padding: 0.95rem;
+    }
+
+    .live-item h6 {
+        margin: 0 0 0.35rem;
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 600;
+    }
+
+    .live-item h3 {
+        margin: 0;
+        font-size: 1.6rem;
+        line-height: 1.1;
+        color: var(--text-dark);
+        font-family: var(--font-mono);
+    }
+
+    .monitor-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .monitor-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 22px;
+        box-shadow: var(--card-shadow);
+        padding: 1.15rem;
+        min-width: 0;
+        transition: box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .monitor-card-full {
+        grid-column: 1 / -1;
+    }
+
+    .monitor-card:hover {
+        box-shadow: 0 10px 24px rgba(85, 107, 47, 0.10);
+    }
+
+    .monitor-card-header {
+        margin-bottom: 1rem;
+    }
+
+    .monitor-card-header h5 {
+        margin: 0;
+        color: var(--dark-olive);
+        font-family: var(--font-mono);
+        font-size: 1.02rem;
+    }
+
+    .chart-wrap {
+        position: relative;
+        height: 290px;
+    }
+
+    .table-responsive {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        border-bottom: 1px solid var(--border-light);
+        background: #f8faf4;
+        color: var(--dark-olive);
+        font-weight: 600;
+        font-size: 0.88rem;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        color: var(--text-dark);
+        font-size: 0.92rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(85, 107, 47, 0.03);
+    }
+
+    .table-danger > td {
+        background-color: rgba(167, 39, 3, 0.05) !important;
+    }
+
+    .badge.bg-danger {
+        background-color: var(--attack-red) !important;
+    }
+
+    code {
+        background: #f2f6ed;
+        color: var(--dark-olive);
+        padding: 0.18rem 0.45rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+    }
+
+    .actors-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .actor-item {
+        border: 1px solid var(--border-light);
+        background: #f8faf4;
+        border-radius: 16px;
+        padding: 1rem;
+    }
+
+    .actor-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        margin-bottom: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+    .actor-id {
+        font-family: var(--font-mono);
+        color: var(--text-dark);
+        font-weight: 700;
+    }
+
+    .actor-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .actor-stat {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        background: #fff;
+        padding: 0.32rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-light);
+    }
+
+    .actor-reason {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    @media (max-width: 1100px) {
+        .monitor-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .intelligence-strip,
+        .monitor-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .intel-card:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .monitor-stats-grid .stat-card:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .chart-wrap {
+            height: 250px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .intelligence-strip,
+        .monitor-stats-grid,
+        .monitor-live-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .intel-card:last-child,
+        .monitor-stats-grid .stat-card:last-child {
+            grid-column: auto;
+        }
+
+        .chart-wrap {
+            height: 230px;
+        }
+
+        .monitor-card,
+        .monitor-live,
+        .intel-card {
+            padding: 1rem;
+        }
+    }
+</style>
+
+<div class="monitor-page">
+    <div id="systemAlertBanner" class="system-alert-banner banner-healthy">
+        <div class="system-alert-left">
+            <div id="systemAlertIcon" class="system-alert-icon">
+                <i class="fas fa-shield-heart"></i>
+            </div>
+            <div class="system-alert-text">
+                <h4 id="systemAlertTitle">System operating normally</h4>
+                <p id="systemAlertDescription">All services are stable and traffic is within expected limits.</p>
+            </div>
+        </div>
+
+        <div class="system-alert-right">
+            <span id="bannerStatusBadge" class="status-badge status-healthy">Healthy</span>
+            <span id="bannerModeBadge" class="mode-badge mode-normal">Normal</span>
+        </div>
+    </div>
+
+    <div class="intelligence-strip">
+        <div class="intel-card">
+            <h6>System Heartbeat</h6>
+            <div class="intel-main-value">
+                <span id="systemHeartbeatDot" class="heartbeat-dot heartbeat-healthy"></span>
+                <span id="systemStatusText">Loading...</span>
+            </div>
+            <div style="margin-top:0.8rem;">
+                <span id="systemStatusBadge" class="status-badge status-healthy">Loading</span>
+            </div>
+        </div>
+
+        <div class="intel-card">
+            <h6>Defense Mode</h6>
+            <div class="intel-main-value">
+                <i class="fas fa-shield-alt"></i>
+                <span id="defenseModeText">Loading...</span>
+            </div>
+            <div style="margin-top:0.8rem;">
+                <span id="defenseModeBadge" class="mode-badge mode-normal">Loading</span>
+            </div>
+        </div>
+
+        <div class="intel-card">
+            <h6>Security Level</h6>
+            <div class="security-meter-wrap">
+                <div class="security-meter-bar">
+                    <div id="securityMeterFill" class="security-meter-fill"></div>
+                </div>
+                <div id="securityMeterLabel" class="security-meter-label">0% Secure</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="monitor-stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#A72703;">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h6>Attacks (24h)</h6>
+                <h3>{{ stats.attacks_24h }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#2F5DA8;">
+                <i class="fas fa-network-wired"></i>
+            </div>
+            <div class="stat-content">
+                <h6>Total Requests (24h)</h6>
+                <h3>{{ stats.total_requests_24h }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#A72703;">
+                <i class="fas fa-ban"></i>
+            </div>
+            <div class="stat-content">
+                <h6>Blocked IPs</h6>
+                <h3>{{ stats.blocked_ips }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="monitor-live">
+        <div class="monitor-live-header">
+            <h5>Live Attack Monitor</h5>
+        </div>
+
+        <div class="monitor-live-grid">
+            <div class="live-item">
+                <h6>Requests (Last Minute)</h6>
+                <h3 id="liveRequests">0</h3>
+            </div>
+
+            <div class="live-item">
+                <h6>Suspicious (Last Minute)</h6>
+                <h3 id="liveAttacks">0</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="monitor-grid">
+        <div class="monitor-card">
+            <div class="monitor-card-header">
+                <h5>Request Timeline (Last 24 Hours)</h5>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="trafficChart"></canvas>
+            </div>
+        </div>
+
+        <div class="monitor-card">
+            <div class="monitor-card-header">
+                <h5>Hourly Flagged Requests</h5>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="hourlyFlaggedChart"></canvas>
+            </div>
+        </div>
+
+        <div class="monitor-card">
+            <div class="monitor-card-header">
+                <h5>Traffic Classification</h5>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="trafficPieChart"></canvas>
+            </div>
+        </div>
+
+        <div class="monitor-card">
+            <div class="monitor-card-header">
+                <h5>Most Targeted Endpoints</h5>
+            </div>
+            <div class="chart-wrap">
+                <canvas
+                    id="endpointChart"
+                    data-labels='{{ endpoint_labels | tojson | safe }}'
+                    data-counts='{{ endpoint_counts | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+
+        <div class="monitor-card">
+            <div class="monitor-card-header">
+                <h5>Top Traffic Fingerprints</h5>
+            </div>
+            <div class="chart-wrap">
+                <canvas
+                    id="ipChart"
+                    data-labels='{{ ip_labels | tojson | safe }}'
+                    data-counts='{{ ip_counts | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+
+        <div class="monitor-card">
+            <div class="monitor-card-header">
+                <h5>Flagged Attacks</h5>
+            </div>
+
+            {% if attacks.items %}
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th>Endpoint</th>
+                            <th>Request Count</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attack in attacks.items %}
+                        <tr class="table-danger">
+                            <td><code>{{ attack.endpoint }}</code></td>
+                            <td><span class="badge bg-danger">{{ attack.request_count }}</span></td>
+                            <td>{{ attack.timestamp.strftime('%b %d, %H:%M:%S') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="empty-state">No flagged attacks</p>
+            {% endif %}
+        </div>
+
+        <div class="monitor-card monitor-card-full">
+            <div class="monitor-card-header">
+                <h5>Top Suspicious Actors</h5>
+            </div>
+            <div id="actorsList" class="actors-list">
+                <p class="empty-state">Loading suspicious actors...</p>
+            </div>
+        </div>
+
+        <div class="monitor-card monitor-card-full">
+            <div class="monitor-live-header">
+                <h5>Security Intelligence Signals</h5>
+            </div>
+
+            <div class="monitor-live-grid">
+                <div class="live-item">
+                    <h6>Signup Abuse</h6>
+                    <p class="mb-0 text-muted">Repeated account creation attempts from the same source.</p>
+                </div>
+
+                <div class="live-item">
+                    <h6>Bot Detection</h6>
+                    <p class="mb-0 text-muted">Hidden honeypot field triggered during signup activity.</p>
+                </div>
+
+                <div class="live-item">
+                    <h6>Login Abuse</h6>
+                    <p class="mb-0 text-muted">Multiple failed or repeated login-related actions in a short time.</p>
+                </div>
+
+                <div class="live-item">
+                    <h6>Registration Spam</h6>
+                    <p class="mb-0 text-muted">Repeated event registration attempts detected from one source.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let latestSystemSnapshot = null;
+    let trafficChartInstance = null;
+    let endpointChartInstance = null;
+    let ipChartInstance = null;
+    let hourlyFlaggedChartInstance = null;
+    let trafficPieChartInstance = null;
+
+    function parseChartData(elementId) {
+        const element = document.getElementById(elementId);
+        if (!element) {
+            return { labels: [], counts: [] };
+        }
+
+        let labels = [];
+        let counts = [];
+
+        try {
+            labels = JSON.parse(element.dataset.labels || "[]");
+            counts = JSON.parse(element.dataset.counts || "[]");
+        } catch (error) {
+            console.error("Error parsing chart data for:", elementId, error);
+        }
+
+        return { labels, counts };
+    }
+
+    async function loadLiveStats() {
+        try {
+            const response = await fetch("/api/live-stats");
+            const data = await response.json();
+
+            const liveRequests = document.getElementById("liveRequests");
+            const liveAttacks = document.getElementById("liveAttacks");
+
+            if (liveRequests) liveRequests.innerText = data.requests_last_minute ?? 0;
+            if (liveAttacks) liveAttacks.innerText = data.flagged_last_minute ?? 0;
+        } catch (error) {
+            console.error("Error loading live stats:", error);
+        }
+    }
+
+    async function loadTrafficChart() {
+        try {
+            const response = await fetch("{{ url_for('api.request_timeline') }}");
+            const data = await response.json();
+
+            const labels = Object.keys(data);
+            const normal = labels.map(label => data[label].normal);
+            const suspicious = labels.map(label => data[label].suspicious);
+
+            const canvas = document.getElementById("trafficChart");
+            if (!canvas) return;
+
+            const ctx = canvas.getContext("2d");
+
+            if (trafficChartInstance) {
+                trafficChartInstance.data.labels = labels;
+                trafficChartInstance.data.datasets[0].data = normal;
+                trafficChartInstance.data.datasets[1].data = suspicious;
+                trafficChartInstance.update();
+            } else {
+                trafficChartInstance = new Chart(ctx, {
+                    type: "line",
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: "Normal Requests",
+                                data: normal,
+                                borderColor: "#6B7F3E",
+                                backgroundColor: "rgba(107,127,62,0.18)",
+                                tension: 0.35,
+                                fill: true,
+                                borderWidth: 2
+                            },
+                            {
+                                label: "Suspicious Requests",
+                                data: suspicious,
+                                borderColor: "#A72703",
+                                backgroundColor: "rgba(167,39,3,0.16)",
+                                tension: 0.35,
+                                fill: true,
+                                borderWidth: 2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error("Error loading traffic chart:", error);
+        }
+    }
+
+    function loadEndpointChart() {
+        const { labels, counts } = parseChartData("endpointChart");
+        const canvas = document.getElementById("endpointChart");
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+
+        if (endpointChartInstance) {
+            endpointChartInstance.data.labels = labels;
+            endpointChartInstance.data.datasets[0].data = counts;
+            endpointChartInstance.update();
+        } else {
+            endpointChartInstance = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Requests per Endpoint",
+                        data: counts,
+                        backgroundColor: "#2F5DA8",
+                        borderRadius: 10,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    }
+
+    function loadIPChart() {
+        const { labels, counts } = parseChartData("ipChart");
+        const canvas = document.getElementById("ipChart");
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+
+        if (ipChartInstance) {
+            ipChartInstance.data.labels = labels;
+            ipChartInstance.data.datasets[0].data = counts;
+            ipChartInstance.update();
+        } else {
+            ipChartInstance = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Requests",
+                        data: counts,
+                        backgroundColor: "#A72703",
+                        borderRadius: 10,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    }
+
+    async function loadHourlyFlaggedChart() {
+        try {
+            const response = await fetch("{{ url_for('api.hourly_flagged') }}");
+            const data = await response.json();
+
+            const labels = data.map(item => item.time);
+            const counts = data.map(item => item.flagged);
+
+            const canvas = document.getElementById("hourlyFlaggedChart");
+            if (!canvas) return;
+
+            const ctx = canvas.getContext("2d");
+
+            if (hourlyFlaggedChartInstance) {
+                hourlyFlaggedChartInstance.data.labels = labels;
+                hourlyFlaggedChartInstance.data.datasets[0].data = counts;
+                hourlyFlaggedChartInstance.update();
+            } else {
+                hourlyFlaggedChartInstance = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Flagged Requests",
+                            data: counts,
+                            backgroundColor: "#6B7F3E",
+                            borderRadius: 10,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error("Error loading hourly flagged chart:", error);
+        }
+    }
+
+    async function loadTrafficPieChart() {
+        try {
+            const response = await fetch("{{ url_for('api.traffic_classification') }}");
+            const data = await response.json();
+
+            const labels = ["Safe", "Suspicious", "Blocked"];
+            const values = [data.safe, data.suspicious, data.blocked];
+
+            const canvas = document.getElementById("trafficPieChart");
+            if (!canvas) return;
+
+            const ctx = canvas.getContext("2d");
+
+            if (trafficPieChartInstance) {
+                trafficPieChartInstance.data.labels = labels;
+                trafficPieChartInstance.data.datasets[0].data = values;
+                trafficPieChartInstance.update();
+            } else {
+                trafficPieChartInstance = new Chart(ctx, {
+                    type: "pie",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: [
+                                "#6B7F3E",
+                                "#A72703",
+                                "#2F5DA8"
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error("Error loading traffic pie chart:", error);
+        }
+    }
+
+    function formatTitleCase(value) {
+        return (value || "")
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    async function loadSystemStatus() {
+        try {
+            const response = await fetch("{{ url_for('api.system_status') }}");
+            const data = await response.json();
+            latestSystemSnapshot = data;
+
+            const statusText = document.getElementById("systemStatusText");
+            const statusBadge = document.getElementById("systemStatusBadge");
+            const heartbeatDot = document.getElementById("systemHeartbeatDot");
+            const defenseModeText = document.getElementById("defenseModeText");
+            const defenseModeBadge = document.getElementById("defenseModeBadge");
+            const securityMeterFill = document.getElementById("securityMeterFill");
+            const securityMeterLabel = document.getElementById("securityMeterLabel");
+
+            const banner = document.getElementById("systemAlertBanner");
+            const bannerTitle = document.getElementById("systemAlertTitle");
+            const bannerDescription = document.getElementById("systemAlertDescription");
+            const bannerStatusBadge = document.getElementById("bannerStatusBadge");
+            const bannerModeBadge = document.getElementById("bannerModeBadge");
+            const alertIcon = document.getElementById("systemAlertIcon");
+
+            const status = data.system_status || "healthy";
+            const mode = data.defense_mode || "normal";
+            const securityLevel = data.security_level ?? 0;
+
+            if (statusText) statusText.innerText = formatTitleCase(status);
+            if (defenseModeText) defenseModeText.innerText = formatTitleCase(mode);
+
+            if (statusBadge) {
+                statusBadge.className = "status-badge";
+                statusBadge.classList.add(`status-${status}`);
+                statusBadge.innerText = formatTitleCase(status);
+            }
+
+            if (defenseModeBadge) {
+                defenseModeBadge.className = "mode-badge";
+                defenseModeBadge.classList.add(`mode-${mode}`);
+                defenseModeBadge.innerText = formatTitleCase(mode);
+            }
+
+            if (heartbeatDot) {
+                heartbeatDot.className = "heartbeat-dot";
+                if (status === "healthy") {
+                    heartbeatDot.classList.add("heartbeat-healthy");
+                } else if (status === "suspicious") {
+                    heartbeatDot.classList.add("heartbeat-suspicious");
+                } else {
+                    heartbeatDot.classList.add("heartbeat-attack");
+                }
+            }
+
+            if (securityMeterFill) {
+                securityMeterFill.style.width = `${securityLevel}%`;
+            }
+
+            if (securityMeterLabel) {
+                securityMeterLabel.innerText = `${securityLevel}% Secure`;
+            }
+
+            if (banner) {
+                banner.className = "system-alert-banner";
+                banner.classList.add(`banner-${status}`);
+            }
+
+            if (bannerStatusBadge) {
+                bannerStatusBadge.className = "status-badge";
+                bannerStatusBadge.classList.add(`status-${status}`);
+                bannerStatusBadge.innerText = formatTitleCase(status);
+            }
+
+            if (bannerModeBadge) {
+                bannerModeBadge.className = "mode-badge";
+                bannerModeBadge.classList.add(`mode-${mode}`);
+                bannerModeBadge.innerText = formatTitleCase(mode);
+            }
+
+            if (status === "healthy") {
+                if (bannerTitle) bannerTitle.innerText = "System operating normally";
+                if (bannerDescription) bannerDescription.innerText = "Traffic is stable and the platform is running in normal monitoring mode.";
+                if (alertIcon) alertIcon.innerHTML = '<i class="fas fa-shield-heart"></i>';
+            } else if (status === "suspicious") {
+                if (bannerTitle) bannerTitle.innerText = "Suspicious traffic pattern detected";
+                if (bannerDescription) bannerDescription.innerText = `Adaptive protection is active. The system is currently operating in ${formatTitleCase(mode)} mode with a security level of ${securityLevel}%.`;
+                if (alertIcon) alertIcon.innerHTML = '<i class="fas fa-radar"></i>';
+            } else {
+                if (bannerTitle) bannerTitle.innerText = "Attack mitigation in progress";
+                if (bannerDescription) bannerDescription.innerText = `The platform is under pressure. ${formatTitleCase(mode)} mode is enforcing stricter request controls. Security level is ${securityLevel}%.`;
+                if (alertIcon) alertIcon.innerHTML = '<i class="fas fa-triangle-exclamation"></i>';
+            }
+        } catch (error) {
+            console.error("Error loading system status:", error);
+        }
+    }
+
+    async function loadSuspiciousActors() {
+        try {
+            const response = await fetch("{{ url_for('api.suspicious_actors_summary') }}");
+            const actors = await response.json();
+
+            const actorsList = document.getElementById("actorsList");
+            if (!actorsList) return;
+
+            if (!actors.length) {
+                actorsList.innerHTML = '<p class="empty-state">No suspicious actors found</p>';
+                return;
+            }
+
+            actorsList.innerHTML = actors.map(actor => `
+                <div class="actor-item">
+                    <div class="actor-top">
+                        <div class="actor-id">Fingerprint: ${actor.short_ip}</div>
+                        <span class="risk-badge risk-${actor.risk_label}">
+                            ${formatTitleCase(actor.risk_label)}
+                        </span>
+                    </div>
+                    <div class="actor-meta">
+                        <span class="actor-stat">Score: ${actor.score}</span>
+                        <span class="actor-stat">Flagged: ${actor.flagged_hits}</span>
+                        <span class="actor-stat">Total: ${actor.total_hits}</span>
+                        <span class="actor-stat">Status: ${formatTitleCase(actor.status)}</span>
+                    </div>
+                    <p class="actor-reason">${actor.reason}</p>
+                </div>
+            `).join("");
+        } catch (error) {
+            console.error("Error loading suspicious actors:", error);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadSystemStatus();
+        loadSuspiciousActors();
+        loadLiveStats();
+        loadTrafficChart();
+        loadEndpointChart();
+        loadIPChart();
+        loadHourlyFlaggedChart();
+        loadTrafficPieChart();
+
+        setInterval(loadSystemStatus, 8000);
+        setInterval(loadSuspiciousActors, 10000);
+        setInterval(loadLiveStats, 5000);
+        setInterval(loadTrafficChart, 5000);
+        setInterval(loadEndpointChart, 10000);
+        setInterval(loadIPChart, 10000);
+        setInterval(loadHourlyFlaggedChart, 10000);
+        setInterval(loadTrafficPieChart, 10000);
+    });
+</script>
+{% endblock %}

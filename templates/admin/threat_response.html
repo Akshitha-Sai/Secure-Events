@@ -1,0 +1,445 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Threat Response Center{% endblock %}
+{% block page_title %}Threat Response Center{% endblock %}
+
+{% block content %}
+<style>
+    .response-page {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .response-grid-top {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .response-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 24px;
+        padding: 1.25rem;
+        box-shadow: var(--card-shadow);
+    }
+
+    .response-card h6 {
+        margin: 0 0 0.45rem;
+        color: var(--text-secondary);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 600;
+    }
+
+    .response-card h3 {
+        margin: 0;
+        color: var(--text-dark);
+        font-family: var(--font-mono);
+        font-size: 1.75rem;
+    }
+
+    .mode-badge,
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.42rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+
+    .mode-normal,
+    .status-healthy {
+        background: rgba(107, 127, 62, 0.14);
+        color: #5E6F35;
+    }
+
+    .mode-safe,
+    .status-suspicious {
+        background: rgba(212, 160, 23, 0.14);
+        color: #A07800;
+    }
+
+    .mode-defense,
+    .status-under_attack {
+        background: rgba(167, 39, 3, 0.12);
+        color: #A72703;
+    }
+
+    .control-panel {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 24px;
+        padding: 1.4rem;
+        box-shadow: var(--card-shadow);
+    }
+
+    .control-panel h5 {
+        margin: 0 0 1rem;
+        color: var(--dark-olive);
+        font-family: var(--font-mono);
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .action-box {
+        border: 1px solid var(--border-light);
+        border-radius: 20px;
+        padding: 1rem;
+        background: #f8faf4;
+    }
+
+    .action-box h6 {
+        margin: 0 0 0.45rem;
+        color: var(--dark-olive);
+        font-weight: 700;
+    }
+
+    .action-box p {
+        margin: 0 0 0.9rem;
+        color: var(--text-secondary);
+        font-size: 0.92rem;
+        line-height: 1.6;
+    }
+
+    .action-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .response-btn {
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        padding: 0.78rem 1rem;
+        font-weight: 700;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .response-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-normal {
+        background: #eaf2df;
+        color: #4f622b;
+    }
+
+    .btn-safe {
+        background: rgba(212, 160, 23, 0.16);
+        color: #9a7300;
+    }
+
+    .btn-defense {
+        background: rgba(167, 39, 3, 0.12);
+        color: #A72703;
+    }
+
+    .btn-darkolive {
+        background: var(--primary-olive);
+        color: white;
+    }
+
+    .btn-darkolive:hover {
+        color: white;
+        box-shadow: 0 10px 24px rgba(85, 107, 47, 0.18);
+    }
+
+    .btn-softblue {
+        background: rgba(47, 93, 168, 0.10);
+        color: #2F5DA8;
+    }
+
+    .btn-softgreen {
+        background: rgba(90, 143, 61, 0.12);
+        color: #5A8F3D;
+    }
+
+    .manual-block-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .manual-block-form input {
+        border-radius: 14px;
+        border: 1px solid var(--border-light);
+        padding: 0.8rem 0.9rem;
+        outline: none;
+    }
+
+    .manual-block-form input:focus {
+        border-color: var(--primary-olive);
+        box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.10);
+    }
+
+    .response-grid-bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .incident-feed,
+    .response-types {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 24px;
+        padding: 1.4rem;
+        box-shadow: var(--card-shadow);
+    }
+
+    .incident-feed h5,
+    .response-types h5 {
+        margin: 0 0 1rem;
+        color: var(--dark-olive);
+        font-family: var(--font-mono);
+    }
+
+    .incident-item {
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        background: #f8faf4;
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .incident-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .incident-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 0.35rem;
+        flex-wrap: wrap;
+    }
+
+    .incident-title strong {
+        color: var(--text-dark);
+    }
+
+    .incident-meta {
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+    }
+
+    .response-type-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.9rem;
+    }
+
+    .response-type-card {
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        background: #f8faf4;
+        padding: 1rem;
+    }
+
+    .response-type-card i {
+        color: var(--primary-olive);
+        font-size: 1.1rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .response-type-card h6 {
+        margin: 0 0 0.4rem;
+        color: var(--text-dark);
+        font-weight: 700;
+    }
+
+    .response-type-card p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .helper-link {
+        display: inline-block;
+        margin-top: 0.75rem;
+        color: var(--primary-olive);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .helper-link:hover {
+        text-decoration: underline;
+    }
+
+    .empty-state {
+        text-align: center;
+        color: var(--text-secondary);
+        padding: 1.4rem 0.5rem;
+        margin: 0;
+    }
+
+    @media (max-width: 1100px) {
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .response-grid-bottom {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .response-grid-top {
+            grid-template-columns: 1fr;
+        }
+
+        .response-type-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="response-page">
+
+    <div class="response-grid-top">
+        <div class="response-card">
+            <h6>System Status</h6>
+            <span class="status-badge status-{{ snapshot.system_status }}">
+                {{ snapshot.system_status.replace('_', ' ')|title }}
+            </span>
+        </div>
+
+        <div class="response-card">
+            <h6>Defense Mode</h6>
+            <span class="mode-badge mode-{{ snapshot.defense_mode }}">
+                {{ snapshot.defense_mode|title }}
+            </span>
+        </div>
+
+        <div class="response-card">
+            <h6>Security Level</h6>
+            <h3>{{ snapshot.security_level }}%</h3>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <h5><i class="fas fa-shield-halved me-2"></i>Immediate Threat Controls</h5>
+
+        <div class="quick-actions">
+            <div class="action-box">
+                <h6>Defense Controls</h6>
+                <p>Switch the platform response level based on current threat severity.</p>
+
+                <div class="action-stack">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="activate_normal_mode">
+                        <button type="submit" class="response-btn btn-normal">Activate Normal Mode</button>
+                    </form>
+
+                    <form method="POST">
+                        <input type="hidden" name="action" value="activate_safe_mode">
+                        <button type="submit" class="response-btn btn-safe">Activate Safe Mode</button>
+                    </form>
+
+                    <form method="POST">
+                        <input type="hidden" name="action" value="activate_defense_mode">
+                        <button type="submit" class="response-btn btn-defense">Activate Defense Mode</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="action-box">
+                <h6>System Stabilization</h6>
+                <p>Temporarily reduce pressure on the system and control high-traffic situations.</p>
+
+                <div class="action-stack">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="activate_cooldown">
+                        <button type="submit" class="response-btn btn-softblue">Activate 10-Min Cooldown</button>
+                    </form>
+
+                    <form method="POST">
+                        <input type="hidden" name="action" value="enable_strict_rate_limit">
+                        <button type="submit" class="response-btn btn-darkolive">Enable Strict Rate Limit</button>
+                    </form>
+
+                    <a href="{{ url_for('admin.blocked_ips') }}" class="response-btn btn-softgreen text-decoration-none text-center">
+                        Manage Blocked Sources
+                    </a>
+                </div>
+            </div>
+
+            <div class="action-box">
+                <h6>Manual Admin Action</h6>
+                <p>Block a suspicious fingerprint directly or clear temporary suspicious activity state.</p>
+
+                <form method="POST" class="manual-block-form">
+                    <input type="hidden" name="action" value="manual_block">
+                    <input type="text" name="manual_ip_hash" placeholder="Enter fingerprint / IP hash">
+                    <button type="submit" class="response-btn btn-defense">Block Fingerprint</button>
+                </form>
+
+                <div class="action-stack mt-3">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="reset_suspicious_counters">
+                        <button type="submit" class="response-btn btn-softblue">Reset Suspicious Counters</button>
+                    </form>
+
+                    <form method="POST">
+                        <input type="hidden" name="action" value="unblock_all_temporary">
+                        <button type="submit" class="response-btn btn-softgreen">Unblock All Temporary Blocks</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="response-grid-bottom">
+        <div class="incident-feed">
+            <h5><i class="fas fa-bell me-2"></i>Recent Incidents</h5>
+
+            {% if recent_incidents %}
+                {% for incident in recent_incidents %}
+                    <div class="incident-item">
+                        <div class="incident-title">
+                            <strong>{{ incident.endpoint }}</strong>
+                            <span class="mode-badge mode-safe">{{ incident.request_count }} req</span>
+                        </div>
+                        <div class="incident-meta">
+                            {{ incident.timestamp.strftime('%b %d, %H:%M:%S') }}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">No recent incidents found.</p>
+            {% endif %}
+        </div>
+
+        <div class="response-types">
+            <h5><i class="fas fa-layer-group me-2"></i>Attack Response Types</h5>
+
+            <div class="response-type-grid">
+                {% for item in response_cards %}
+                    <div class="response-type-card">
+                        <i class="{{ item.icon }}"></i>
+                        <h6>{{ item.title }}</h6>
+                        <p>{{ item.description }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <a class="helper-link" href="{{ url_for('admin.ddos_monitoring') }}">
+                View full attack monitoring →
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login · Secure Events</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ----- 🌿 olive‑green palette (exact from spec) ----- */
+        :root {
+            --primary-olive: #556B2F;        /* main brand */
+            --dark-olive: #3F4F24;            /* navbar alternative, deep accents */
+            --medium-olive: #6B7F3E;           /* buttons, highlights */
+            --light-olive-panel: #DDE5D0;      /* cards / panels background */
+            --bg-page: #F6F8F2;                 /* entire page background */
+            --safe-green: #5A8F3D;              /* status – safe (not used here) */
+            --warning-yellow: #C6A700;           /* not used */
+            --attack-red: #A72703;                /* not used */
+            --text-dark: #2F2F2F;                  /* main text */
+            --text-secondary: #6B7280;              /* secondary text */
+            --border-light: #D4DCC8;                 /* soft olive‑tinted border */
+            --card-bg: #FFFFFF;                        /* cards white */
+            --card-shadow: 0 4px 20px rgba(85, 107, 47, 0.08);
+            --glow-effect: 0 0 12px rgba(85, 107, 47, 0.15);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'Space Grotesk', 'Fira Code', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* split layout */
+        .split-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* left side - 40% visual (olive light panel with subtle pattern) */
+        .visual-side {
+            width: 40%;
+            background: var(--light-olive-panel);  /* #DDE5D0 */
+            background-image: radial-gradient(circle at 20% 30%, rgba(85,107,47,0.1) 0%, transparent 30%),
+                              radial-gradient(circle at 80% 70%, rgba(107,127,62,0.1) 0%, transparent 40%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-side::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 150%;
+            height: 150%;
+            background: repeating-linear-gradient(45deg, rgba(85,107,47,0.03) 0px, rgba(85,107,47,0.03) 20px, transparent 20px, transparent 40px);
+            pointer-events: none;
+        }
+
+        .visual-content {
+            max-width: 400px;
+            z-index: 2;
+        }
+
+        .visual-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: var(--dark-olive);          /* deep olive */
+        }
+
+        .visual-content p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            border-left: 3px solid var(--primary-olive);
+            padding-left: 1.5rem;
+        }
+
+        .glow-orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: var(--primary-olive);
+            filter: blur(100px);
+            opacity: 0.1;
+            bottom: -100px;
+            right: -100px;
+        }
+
+        /* right side - 60% form (light background, white card) */
+        .form-side {
+            width: 60%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background: var(--bg-page);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);          /* white */
+            border-radius: 32px;
+            padding: 3rem 2.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-light);
+        }
+
+        .login-card h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-family: var(--font-mono);
+            color: var(--primary-olive);         /* olive */
+        }
+
+        .login-card .sub {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            pointer-events: none;
+            color: var(--medium-olive);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 14px 16px 14px 48px;
+            color: var(--text-dark);
+            font-size: 1rem;
+            transition: all 0.2s;
+            font-family: var(--font-main);
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--primary-olive);
+            box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.15);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #9CA3AF;
+            font-weight: 400;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--medium-olive);      /* #6B7F3E */
+            border: none;
+            color: white;
+            padding: 16px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-top: 1rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .login-btn:hover {
+            background: var(--primary-olive);      /* #556B2F */
+            box-shadow: 0 8px 20px rgba(85, 107, 47, 0.25);
+            transform: scale(1.02);
+        }
+
+        .form-links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.8rem;
+            font-size: 0.95rem;
+        }
+
+        .form-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .form-links a:hover {
+            color: var(--primary-olive);
+        }
+
+        .create-account {
+            color: var(--primary-olive) !important;
+            font-weight: 500;
+        }
+
+        .create-account:hover {
+            color: var(--dark-olive) !important;
+        }
+
+        /* footer note (admin link) */
+        .login-footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .login-footer a {
+            color: var(--medium-olive);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-footer a:hover {
+            color: var(--dark-olive);
+            text-decoration: underline;
+        }
+
+        /* responsive */
+        @media (max-width: 900px) {
+            .split-container {
+                flex-direction: column;
+            }
+            .visual-side, .form-side {
+                width: 100%;
+            }
+            .visual-side {
+                min-height: 280px;
+            }
+            .visual-content h1 {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-container">
+        <!-- Left visual side (olive light panel) -->
+        <div class="visual-side">
+            <div class="glow-orb"></div>
+            <div class="visual-content">
+                <h1>Welcome Back 👋</h1>
+                <p>Join hackathons, workshops, tech talks, and campus events. Reserve your spot in seconds.</p>
+                <!-- subtle decorative element with olive dots -->
+                <div style="display: flex; gap: 0.5rem; margin-top: 2rem;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary-olive); box-shadow: 0 0 8px var(--primary-olive);"></span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--medium-olive);"></span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--dark-olive);"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right form side -->
+        <div class="form-side">
+            <div class="login-card">
+                <h2>Student Login</h2>
+                <div class="sub">Access your account to register for events</div>
+
+                <!-- Login form – POST to /login (exactly as before) -->
+                <form action="/login" method="POST">
+                    <!-- Email field -->
+                    <div class="input-group">
+                        <label for="email">Email</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📧</span>
+                            <input type="email" id="email" name="email" placeholder="student@college.edu" required>
+                        </div>
+                    </div>
+
+                    <!-- Password field -->
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <!-- Submit button (now olive) -->
+                    <button type="submit" class="login-btn">Login</button>
+
+                    <!-- Links -->
+                    <div class="form-links">
+                        <a href="#">Forgot Password?</a>
+                        <a href="/register" class="create-account">Create Account →</a>
+                    </div>
+                </form>
+
+                <!-- subtle admin hint (consistent with landing page) -->
+                <div class="login-footer">
+                    <span>Event organizer? <a href="/admin/login">Admin login</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- No backend logic changed – only UI colours -->
+</body>
+</html>
