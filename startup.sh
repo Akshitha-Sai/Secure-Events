@@ -1,8 +1,11 @@
 #!/bin/bash
 set -e
 
-# Initialize database
+echo "Initializing database..."
 python create_admin.py init
 
-# Run the application
-gunicorn app:create_app()
+echo "Creating admin user if not exists..."
+python create_admin.py admin
+
+echo "Starting application..."
+gunicorn "app:create_app()"
